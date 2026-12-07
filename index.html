@@ -1,0 +1,2572 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Дневник рыбака</title>
+
+  <!-- Мета-теги Apple для добавления на экран «Домой» -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Рыбалка">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="">
+  <link id="app-manifest" rel="manifest" href="">
+
+  <style>
+    /* Системные переменные iOS (светлая тема по умолчанию) */
+    :root {
+      --bg-primary: #F2F2F7;
+      --bg-secondary: #FFFFFF;
+      --bg-tertiary: #E5E5EA;
+      --bg-grouped: #F2F2F7;
+      --bg-bar: rgba(249, 249, 249, 0.94);
+      --bg-bar-solid: #F9F9F9;
+      --text-primary: #000000;
+      --text-secondary: #6C6C70;
+      --text-tertiary: #8E8E93;
+      --separator: rgba(60, 60, 67, 0.22);
+      --accent: #007AFF;
+      --accent-text: #FFFFFF;
+      --green: #34C759;
+      --red: #FF3B30;
+      --orange: #FF9500;
+      --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      --sheet-bg: #F2F2F7;
+      --app-height: 100%;
+      --safe-top: 0px;
+      --safe-bottom: 0px;
+      --safe-left: 0px;
+      --safe-right: 0px;
+    }
+
+    /* Поддержка safe-area для iOS 11+ (constant) и iOS 11.2+ (env) */
+    @supports (padding-top: constant(safe-area-inset-top)) {
+      :root {
+        --safe-top: constant(safe-area-inset-top);
+        --safe-bottom: constant(safe-area-inset-bottom);
+        --safe-left: constant(safe-area-inset-left);
+        --safe-right: constant(safe-area-inset-right);
+      }
+    }
+    @supports (padding-top: env(safe-area-inset-top)) {
+      :root {
+        --safe-top: env(safe-area-inset-top);
+        --safe-bottom: env(safe-area-inset-bottom);
+        --safe-left: env(safe-area-inset-left);
+        --safe-right: env(safe-area-inset-right);
+      }
+    }
+
+    /* Тёмная тема */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: #000000;
+        --bg-secondary: #1C1C1E;
+        --bg-tertiary: #2C2C2E;
+        --bg-grouped: #000000;
+        --bg-bar: rgba(28, 28, 30, 0.94);
+        --bg-bar-solid: #1C1C1E;
+        --text-primary: #FFFFFF;
+        --text-secondary: #AEAEB2;
+        --text-tertiary: #8E8E93;
+        --separator: rgba(84, 84, 88, 0.55);
+        --accent: #0A84FF;
+        --green: #30D158;
+        --red: #FF453A;
+        --orange: #FF9F0A;
+        --card-shadow: none;
+        --sheet-bg: #1C1C1E;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: -webkit-fill-available;
+      background-color: var(--bg-grouped);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, system-ui, "SF Pro Text", "Helvetica Neue", sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Корневой контейнер приложения */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      height: 100%;
+      height: var(--app-height);
+      background-color: var(--bg-grouped);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Верхняя панель навигации */
+    .nav-bar {
+      position: relative;
+      z-index: 20;
+      background-color: var(--bg-bar-solid);
+      background-color: var(--bg-bar);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 0.5px solid var(--separator);
+      padding-top: var(--safe-top);
+      padding-left: calc(16px + var(--safe-left));
+      padding-right: calc(16px + var(--safe-right));
+      flex-shrink: 0;
+    }
+
+    .nav-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 44px;
+    }
+
+    .nav-title-small {
+      font-size: 17px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 60%;
+      text-align: center;
+    }
+
+    .nav-title-small.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .nav-btn {
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 17px;
+      font-weight: 400;
+      padding: 0 6px;
+      cursor: pointer;
+    }
+
+    .nav-btn.bold { font-weight: 600; }
+    .nav-btn:active { opacity: 0.5; }
+
+    /* Основная область прокрутки */
+    .main-area {
+      flex: 1 1 auto;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .tab-pane {
+      display: none;
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 calc(16px + var(--safe-left)) calc(24px + var(--safe-bottom)) calc(16px + var(--safe-right));
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* Large Title, сворачивающийся при прокрутке */
+    .large-title-wrap {
+      padding: 8px 0 12px 0;
+    }
+
+    .large-title {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    /* Двухколоночный режим на экранах >= 700px */
+    .split-layout {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .split-master {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 calc(16px + var(--safe-left)) 24px calc(16px + var(--safe-right));
+    }
+
+    .split-detail {
+      display: none;
+      background-color: var(--bg-grouped);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .split-detail.open {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      padding: var(--safe-top) calc(16px + var(--safe-right)) calc(24px + var(--safe-bottom)) calc(16px + var(--safe-left));
+    }
+
+    @media (min-width: 700px) {
+      .split-layout {
+        flex-direction: row;
+        overflow: hidden;
+      }
+      .split-master {
+        width: 44%;
+        max-width: 380px;
+        border-right: 0.5px solid var(--separator);
+        padding-bottom: 24px;
+      }
+      .split-detail,
+      .split-detail.open {
+        display: block;
+        position: static;
+        flex: 1 1 auto;
+        z-index: 1;
+        padding: 16px 20px 24px 20px;
+      }
+      .mobile-only-back {
+        display: none !important;
+      }
+    }
+
+    /* Нижний Tab Bar */
+    .tab-bar {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-around;
+      background-color: var(--bg-bar-solid);
+      background-color: var(--bg-bar);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+      border-top: 0.5px solid var(--separator);
+      padding-bottom: var(--safe-bottom);
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+      flex-shrink: 0;
+      z-index: 25;
+    }
+
+    .tab-item {
+      flex: 1 1 0;
+      min-height: 50px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: none;
+      color: var(--text-tertiary);
+      font-size: 10px;
+      font-weight: 500;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+
+    .tab-item.active {
+      color: var(--accent);
+    }
+
+    .tab-item:active {
+      opacity: 0.6;
+    }
+
+    .tab-item svg {
+      width: 24px;
+      height: 24px;
+      margin-bottom: 2px;
+      fill: currentColor;
+    }
+
+    /* Сегментированный переключатель */
+    .segmented {
+      display: flex;
+      background-color: var(--bg-tertiary);
+      border-radius: 9px;
+      padding: 2px;
+      margin-bottom: 12px;
+    }
+
+    .seg-btn {
+      flex: 1 1 0;
+      min-height: 36px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 7px;
+      cursor: pointer;
+      padding: 6px 8px;
+    }
+
+    .seg-btn.active {
+      background-color: var(--bg-secondary);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Карточки и списки Inset Grouped */
+    .card {
+      background-color: var(--bg-secondary);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .card.clickable {
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .card.clickable:active {
+      transform: scale(0.985);
+      opacity: 0.85;
+    }
+
+    .card.empty-trip {
+      opacity: 0.65;
+    }
+
+    .list-group {
+      background-color: var(--bg-secondary);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 48px;
+      padding: 10px 16px;
+      border-bottom: 0.5px solid var(--separator);
+    }
+
+    .list-row:last-child {
+      border-bottom: none;
+    }
+
+    .list-row.clickable {
+      cursor: pointer;
+    }
+
+    .list-row.clickable:active {
+      background-color: var(--bg-tertiary);
+    }
+
+    .section-header {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin: 16px 4px 6px 4px;
+      letter-spacing: 0.02em;
+    }
+
+    /* Плашка активной рыбалки */
+    .active-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: rgba(52, 199, 89, 0.15);
+      border: 1px solid var(--green);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .active-banner:active {
+      opacity: 0.75;
+    }
+
+    .dot-live {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--green);
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Кнопки */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+
+    .btn:active {
+      opacity: 0.78;
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      width: 100%;
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .btn-danger {
+      background-color: rgba(255, 59, 48, 0.14);
+      color: var(--red);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+
+    /* Чипы (высота >= 44px, flex-wrap, без gap во flex) */
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      margin: -4px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 8px 14px;
+      margin: 4px;
+      border-radius: 22px;
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+    }
+
+    .chip:active {
+      opacity: 0.75;
+    }
+
+    .chip.selected {
+      background-color: #007AFF;
+      color: #FFFFFF;
+    }
+
+    .color-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      margin-right: 7px;
+      border: 1px solid rgba(128, 128, 128, 0.45);
+      flex-shrink: 0;
+    }
+
+    /* Поля ввода (от 16px чтобы iOS не зумил) */
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin: 12px 0 6px 2px;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--separator);
+      background-color: var(--bg-secondary);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 16px;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+    }
+
+    .input-row > *:not(:last-child) {
+      margin-right: 8px;
+    }
+
+    /* Подсказки под полем */
+    .suggestions-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      margin: 4px -3px 0 -3px;
+    }
+
+    .sug-chip {
+      min-height: 36px;
+      padding: 6px 10px;
+      margin: 3px;
+      border-radius: 8px;
+      background-color: var(--bg-tertiary);
+      color: var(--text-secondary);
+      font-size: 13px;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Миниатюры фото */
+    .thumbs-row {
+      display: flex;
+      flex-wrap: wrap;
+      margin: 6px -4px 0 -4px;
+    }
+
+    .thumb-box {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      margin: 4px;
+      border-radius: 8px;
+      overflow: hidden;
+      background-color: var(--bg-tertiary);
+    }
+
+    .thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-del {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 24px;
+      height: 24px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #FFF;
+      border: none;
+      font-size: 14px;
+      line-height: 24px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .card-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 8px;
+      object-fit: cover;
+      margin-left: 10px;
+      flex-shrink: 0;
+      background-color: var(--bg-tertiary);
+    }
+
+    /* Bottom Sheet и Action Sheet */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.45);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .bottom-sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: 92%;
+      background-color: var(--sheet-bg);
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(0);
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background-color: var(--bg-secondary);
+      border-bottom: 0.5px solid var(--separator);
+      flex-shrink: 0;
+    }
+
+    .sheet-body {
+      padding: 12px 16px calc(24px + var(--safe-bottom)) 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1 1 auto;
+    }
+
+    .action-sheet {
+      width: 100%;
+      max-width: 480px;
+      padding: 0 10px calc(12px + var(--safe-bottom)) 10px;
+    }
+
+    .action-group {
+      background-color: var(--bg-secondary);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .action-title {
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-align: center;
+      border-bottom: 0.5px solid var(--separator);
+    }
+
+    .action-btn {
+      width: 100%;
+      min-height: 52px;
+      background: none;
+      border: none;
+      border-bottom: 0.5px solid var(--separator);
+      font-size: 18px;
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .action-btn:last-child { border-bottom: none; }
+    .action-btn.danger { color: var(--red); font-weight: 600; }
+    .action-btn.cancel { font-weight: 600; }
+    .action-btn:active { background-color: var(--bg-tertiary); }
+
+    /* Графики (CSS-бары) */
+    .bar-row {
+      margin-bottom: 10px;
+    }
+
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 5px;
+      background-color: var(--bg-tertiary);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 5px;
+      background-color: var(--accent);
+    }
+
+    .muted { color: var(--text-secondary); }
+    .small { font-size: 13px; }
+    .bold { font-weight: 600; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mb-8 { margin-bottom: 8px; }
+    .hidden { display: none !important; }
+
+    /* Снижение анимаций */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Верхняя панель -->
+    <header class="nav-bar">
+      <div class="nav-bar-row">
+        <button id="nav-left-btn" class="nav-btn hidden" type="button"></button>
+        <div id="nav-title-small" class="nav-title-small">Рыбалки</div>
+        <button id="nav-right-btn" class="nav-btn bold" type="button" aria-label="Новая рыбалка">＋</button>
+      </div>
+    </header>
+
+    <!-- Контент вкладок -->
+    <main class="main-area">
+      <!-- Вкладка: Рыбалки -->
+      <section id="tab-trips" class="tab-pane active" style="padding:0;">
+        <div class="split-layout">
+          <div id="trips-master" class="split-master">
+            <div class="large-title-wrap">
+              <h1 class="large-title">Рыбалки</h1>
+            </div>
+
+            <!-- Плашка активной рыбалки -->
+            <div id="active-trip-banner" class="active-banner hidden">
+              <div style="display:flex;align-items:center;">
+                <span class="dot-live"></span>
+                <div>
+                  <div class="bold" style="font-size:15px;">Идёт рыбалка…</div>
+                  <div id="active-banner-sub" class="small muted"></div>
+                </div>
+              </div>
+              <span style="color:var(--green);font-weight:600;font-size:15px;">Продолжить</span>
+            </div>
+
+            <!-- Переключатель: Рыбалки / Все рыбы -->
+            <div class="segmented" id="trips-mode-seg">
+              <button type="button" class="seg-btn active" data-mode="trips">Рыбалки</button>
+              <button type="button" class="seg-btn" data-mode="catches">Все рыбы</button>
+            </div>
+
+            <!-- Кнопка фильтров -->
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <button type="button" id="toggle-filters-btn" class="btn btn-secondary btn-sm">Фильтры</button>
+              <span id="filter-count-label" class="small muted"></span>
+            </div>
+
+            <!-- Панель фильтров -->
+            <div id="filters-panel" class="card hidden">
+              <label class="field-label" style="margin-top:0;">Период</label>
+              <select id="f-period" class="select">
+                <option value="all">За всё время</option>
+                <option value="7">Последние 7 дней</option>
+                <option value="30">Последние 30 дней</option>
+                <option value="year">Этот год</option>
+              </select>
+
+              <label class="field-label">Результат</label>
+              <select id="f-result" class="select">
+                <option value="all">Все</option>
+                <option value="with">С уловом</option>
+                <option value="without">Без улова</option>
+              </select>
+
+              <label class="field-label">Лодка / Берег</label>
+              <select id="f-platform" class="select">
+                <option value="all">Любой</option>
+                <option value="С лодки">С лодки</option>
+                <option value="С берега">С берега</option>
+              </select>
+
+              <label class="field-label">Вид рыбы</label>
+              <select id="f-species" class="select">
+                <option value="all">Любой</option>
+                <option value="Щука">Щука</option>
+                <option value="Окунь">Окунь</option>
+                <option value="Форель">Форель</option>
+              </select>
+
+              <label class="field-label">Способ ловли</label>
+              <select id="f-method" class="select">
+                <option value="all">Любой</option>
+                <option value="Спиннинг">Спиннинг</option>
+                <option value="Джерк">Джерк</option>
+                <option value="Фидер">Фидер</option>
+              </select>
+
+              <label class="field-label">Тип приманки</label>
+              <select id="f-lure-type" class="select">
+                <option value="all">Любой</option>
+                <option value="Силикон">Силикон</option>
+                <option value="Воблер">Воблер</option>
+                <option value="Джерк">Джерк</option>
+                <option value="Бигбэйт">Бигбэйт</option>
+                <option value="Металл">Металл</option>
+              </select>
+
+              <label class="field-label">Цвет</label>
+              <input id="f-color" class="input" type="text" placeholder="Например: Лимонный или Кислота">
+
+              <label class="field-label">Локация</label>
+              <input id="f-location" class="input" type="text" placeholder="Поиск по названию">
+
+              <div class="input-row mt-12">
+                <button type="button" id="f-reset-btn" class="btn btn-secondary" style="flex:1;">Сбросить</button>
+                <button type="button" id="f-apply-btn" class="btn btn-primary" style="flex:1;">Применить</button>
+              </div>
+            </div>
+
+            <!-- Список рыбалок или всех рыб -->
+            <div id="trips-list-container"></div>
+            <button type="button" id="load-more-btn" class="btn btn-secondary hidden" style="width:100%;margin-top:4px;">Показать ещё 20</button>
+          </div>
+
+          <!-- Детальный экран рыбалки -->
+          <div id="trip-detail-pane" class="split-detail">
+            <div id="trip-detail-empty" class="card muted" style="text-align:center;padding:40px 16px;">
+              Выберите рыбалку из списка или нажмите «＋» для новой.
+            </div>
+            <div id="trip-detail-content" class="hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Вкладка: Статистика -->
+      <section id="tab-stats" class="tab-pane">
+        <div class="large-title-wrap">
+          <h1 class="large-title">Статистика</h1>
+        </div>
+        <div class="segmented" id="stats-period-seg">
+          <button type="button" class="seg-btn active" data-period="all">Всё время</button>
+          <button type="button" class="seg-btn" data-period="year">Год</button>
+          <button type="button" class="seg-btn" data-period="30">30 дн</button>
+        </div>
+        <div id="stats-container"></div>
+      </section>
+
+      <!-- Вкладка: Настройки -->
+      <section id="tab-settings" class="tab-pane">
+        <div class="large-title-wrap">
+          <h1 class="large-title">Настройки</h1>
+        </div>
+
+        <div id="backup-reminder-card" class="card hidden" style="border:1px solid var(--orange);">
+          <div class="bold" style="color:var(--orange);">Пора сделать резервную копию</div>
+          <div class="small muted mt-8">Прошло более 30 дней с последнего экспорта данных.</div>
+        </div>
+
+        <div class="section-header">Резервное копирование</div>
+        <div class="list-group">
+          <div class="list-row clickable" id="btn-export-json">
+            <span>Экспорт в JSON (с фото)</span>
+            <span class="muted">›</span>
+          </div>
+          <div class="list-row clickable" id="btn-import-json">
+            <span>Импорт из JSON</span>
+            <span class="muted">›</span>
+          </div>
+          <div class="list-row clickable" id="btn-export-csv">
+            <span>Экспорт в CSV (таблица уловов)</span>
+            <span class="muted">›</span>
+          </div>
+        </div>
+        <input type="file" id="import-json-input" accept=".json,application/json" class="hidden">
+
+        <div class="section-header">Подсказки и данные</div>
+        <div class="list-group">
+          <div class="list-row clickable" id="btn-clear-hints">
+            <span style="color:var(--red);">Очистить сохранённые подсказки</span>
+            <span class="muted">›</span>
+          </div>
+        </div>
+
+        <div class="card small muted">
+          Все данные хранятся локально на устройстве в IndexedDB. Приложение работает полностью без интернета.
+        </div>
+      </section>
+    </main>
+
+    <!-- Нижняя панель вкладок -->
+    <nav class="tab-bar" role="tablist">
+      <button type="button" class="tab-item active" data-tab="trips">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.18-.08-.05-.19-.02-.27 0-.12.03-1.99 1.27-5.62 3.72-.53.36-1.01.54-1.44.53-.47-.01-1.38-.27-2.06-.49-.83-.27-1.49-.42-1.43-.88.03-.24.38-.49 1.03-.75 4.04-1.76 6.74-2.92 8.09-3.48 3.85-1.6 4.64-1.88 5.17-1.89.11 0 .37.03.54.17.14.12.18.28.2.45-.01.07.01.24 0 .38z"/></svg>
+        <span>Рыбалки</span>
+      </button>
+      <button type="button" class="tab-item" data-tab="stats">
+        <svg viewBox="0 0 24 24"><path d="M5 9.2h3V19H5V9.2zM10.6 5h2.8v14h-2.8V5zm5.6 8H19v6h-2.8v-6z"/></svg>
+        <span>Статистика</span>
+      </button>
+      <button type="button" class="tab-item" data-tab="settings">
+        <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        <span>Настройки</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Bottom Sheet: Форма рыбалки -->
+  <div id="trip-modal" class="modal-backdrop">
+    <div class="bottom-sheet">
+      <div class="sheet-header">
+        <button type="button" id="trip-cancel-btn" class="nav-btn">Отмена</button>
+        <span id="trip-modal-title" class="bold">Новая рыбалка</span>
+        <button type="button" id="trip-save-btn" class="nav-btn bold">Сохранить</button>
+      </div>
+      <div class="sheet-body">
+        <label class="field-label" style="margin-top:0;">Локация</label>
+        <div class="input-row">
+          <input id="t-location" class="input" type="text" placeholder="Водоём, место">
+          <button type="button" id="t-gps-btn" class="btn btn-secondary btn-sm" style="flex-shrink:0;">GPS</button>
+        </div>
+        <div id="t-location-hints" class="suggestions-wrap"></div>
+
+        <label class="field-label">Начало</label>
+        <input id="t-start" class="input" type="datetime-local">
+
+        <label class="field-label">Окончание (необязательно)</label>
+        <input id="t-end" class="input" type="datetime-local">
+
+        <label class="field-label">Откуда ловим</label>
+        <div class="chips-wrap" id="t-platform-chips"></div>
+
+        <label class="field-label">Чем начинаю ловить (необязательно)</label>
+        <div class="small muted mb-8">Способ</div>
+        <div class="chips-wrap" id="t-method-chips"></div>
+        <input id="t-method-other" class="input mt-8 hidden" type="text" placeholder="Свой способ">
+
+        <div class="small muted mt-12 mb-8">Тип приманки</div>
+        <div class="chips-wrap" id="t-lure-chips"></div>
+        <input id="t-lure-other" class="input mt-8 hidden" type="text" placeholder="Свой тип приманки">
+
+        <div class="small muted mt-12 mb-8">Цвет</div>
+        <div class="segmented" id="t-color-cat-seg">
+          <button type="button" class="seg-btn active" data-cat="Кислота">Кислота</button>
+          <button type="button" class="seg-btn" data-cat="Натуралка">Натуралка</button>
+        </div>
+        <div class="chips-wrap" id="t-color-chips"></div>
+        <input id="t-color-other" class="input mt-8 hidden" type="text" placeholder="Свой цвет">
+
+        <label class="field-label">Фото</label>
+        <input id="t-photo-input" type="file" accept="image/*" multiple class="hidden">
+        <button type="button" id="t-photo-btn" class="btn btn-secondary" style="width:100%;">Добавить фото</button>
+        <div id="t-thumbs" class="thumbs-row"></div>
+
+        <label class="field-label">Заметка</label>
+        <textarea id="t-note" class="textarea" placeholder="Погода, уровень воды, детали…"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet: Форма улова (рыбы) -->
+  <div id="catch-modal" class="modal-backdrop">
+    <div class="bottom-sheet">
+      <div class="sheet-header">
+        <button type="button" id="catch-cancel-btn" class="nav-btn">Отмена</button>
+        <span id="catch-modal-title" class="bold">Новая рыба</span>
+        <button type="button" id="catch-save-top-btn" class="nav-btn bold">Сохранить</button>
+      </div>
+      <div class="sheet-body">
+        <label class="field-label" style="margin-top:0;">Время</label>
+        <input id="c-time" class="input" type="datetime-local">
+
+        <label class="field-label">Вид рыбы</label>
+        <div class="chips-wrap" id="c-species-chips"></div>
+        <input id="c-species-other" class="input mt-8 hidden" type="text" placeholder="Укажите вид рыбы">
+        <div id="c-species-hints" class="suggestions-wrap"></div>
+
+        <div class="input-row">
+          <div style="flex:1;">
+            <label class="field-label">Вес, кг</label>
+            <input id="c-weight" class="input" type="text" inputmode="decimal" placeholder="0.00">
+          </div>
+          <div style="flex:1;">
+            <label class="field-label">Длина, см</label>
+            <input id="c-length" class="input" type="text" inputmode="decimal" placeholder="Необязательно">
+          </div>
+        </div>
+
+        <label class="field-label">Способ ловли</label>
+        <div class="chips-wrap" id="c-method-chips"></div>
+        <input id="c-method-other" class="input mt-8 hidden" type="text" placeholder="Свой способ">
+        <div id="c-method-hints" class="suggestions-wrap"></div>
+
+        <label class="field-label">Тип приманки</label>
+        <div class="chips-wrap" id="c-lure-chips"></div>
+        <input id="c-lure-other" class="input mt-8 hidden" type="text" placeholder="Свой тип приманки">
+        <div id="c-lure-hints" class="suggestions-wrap"></div>
+
+        <label class="field-label">Цвет приманки</label>
+        <div class="segmented" id="c-color-cat-seg">
+          <button type="button" class="seg-btn active" data-cat="Кислота">Кислота</button>
+          <button type="button" class="seg-btn" data-cat="Натуралка">Натуралка</button>
+        </div>
+        <div class="chips-wrap" id="c-color-chips"></div>
+        <input id="c-color-other" class="input mt-8 hidden" type="text" placeholder="Свой цвет">
+        <div id="c-color-hints" class="suggestions-wrap"></div>
+
+        <label class="field-label">Модель / размер приманки</label>
+        <input id="c-model" class="input" type="text" placeholder="Например: Keitech Easy Shiner 4&quot;">
+        <div id="c-model-hints" class="suggestions-wrap"></div>
+
+        <label class="field-label">Фото</label>
+        <input id="c-photo-input" type="file" accept="image/*" multiple class="hidden">
+        <button type="button" id="c-photo-btn" class="btn btn-secondary" style="width:100%;">Добавить фото</button>
+        <div id="c-thumbs" class="thumbs-row"></div>
+
+        <label class="field-label">Заметка</label>
+        <textarea id="c-note" class="textarea" placeholder="Глубина, проводка…"></textarea>
+
+        <div class="input-row mt-12">
+          <button type="button" id="catch-save-btn" class="btn btn-secondary" style="flex:1;">Сохранить</button>
+          <button type="button" id="catch-save-more-btn" class="btn btn-primary" style="flex:1.4;">Сохранить и ещё</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Sheet для подтверждений -->
+  <div id="action-sheet-modal" class="modal-backdrop">
+    <div class="action-sheet">
+      <div class="action-group">
+        <div id="as-title" class="action-title">Подтверждение</div>
+        <button type="button" id="as-confirm-btn" class="action-btn danger">Удалить</button>
+      </div>
+      <div class="action-group">
+        <button type="button" id="as-cancel-btn" class="action-btn cancel">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. КОНСТАНТЫ И СПРАВОЧНИКИ
+         ========================================================= */
+      var DB_NAME = 'FishingDiaryDB';
+      var DB_VERSION = 1;
+      var PAGE_SIZE = 20;
+
+      var PLATFORMS = ['С лодки', 'С берега'];
+      var SPECIES_LIST = ['Щука', 'Окунь', 'Форель', 'Другое'];
+      var METHODS_LIST = ['Спиннинг', 'Джерк', 'Фидер', 'Другое'];
+      var LURE_TYPES = ['Силикон', 'Воблер', 'Джерк', 'Бигбэйт', 'Металл', 'Другое'];
+
+      var COLORS = {
+        'Кислота': [
+          { name: 'Лимонный', hex: '#E8FF30' },
+          { name: 'Лайм', hex: '#76FF03' },
+          { name: 'Жёлтый', hex: '#FFD600' },
+          { name: 'Оранжевый', hex: '#FF6D00' },
+          { name: 'Розовый', hex: '#FF4081' },
+          { name: 'Красный (файр)', hex: '#FF1744' },
+          { name: 'Другое', hex: '#8E8E93' }
+        ],
+        'Натуралка': [
+          { name: 'Белый', hex: '#FFFFFF' },
+          { name: 'Серебро', hex: '#D1D5DB' },
+          { name: 'Перч', hex: '#558B2F' },
+          { name: 'Плотва', hex: '#90A4AE' },
+          { name: 'Коричневый', hex: '#795548' },
+          { name: 'Болотный', hex: '#4E5D3C' },
+          { name: 'Чёрный', hex: '#1C1C1E' },
+          { name: 'Прозрачный', hex: 'rgba(200,220,255,0.35)' },
+          { name: 'Другое', hex: '#8E8E93' }
+        ]
+      };
+
+      /* =========================================================
+         2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+         ========================================================= */
+      var db = null;
+      var state = {
+        trips: [],
+        catches: [],
+        activeTab: 'trips',
+        listMode: 'trips', // 'trips' или 'catches'
+        selectedTripId: null,
+        visibleCount: PAGE_SIZE,
+        statsPeriod: 'all',
+        statsCache: null,
+        filters: {
+          period: 'all',
+          result: 'all',
+          platform: 'all',
+          species: 'all',
+          method: 'all',
+          lureType: 'all',
+          color: '',
+          location: ''
+        },
+        editingTripId: null,
+        editingCatchId: null,
+        tripFormPhotos: [],
+        catchFormPhotos: [],
+        asCallback: null
+      };
+
+      /* =========================================================
+         3. УТИЛИТЫ И СОВМЕСТИМОСТЬ (iOS 12+)
+         ========================================================= */
+      function updateAppHeight() {
+        document.documentElement.style.setProperty('--app-height', window.innerHeight + 'px');
+      }
+      updateAppHeight();
+      window.addEventListener('resize', updateAppHeight);
+
+      function uid() {
+        return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function toLocalInputValue(ts) {
+        var d = ts ? new Date(ts) : new Date();
+        var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+          'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      }
+
+      function fromLocalInputValue(val) {
+        if (!val) return null;
+        var d = new Date(val);
+        return isNaN(d.getTime()) ? null : d.getTime();
+      }
+
+      function formatDate(ts) {
+        if (!ts) return '';
+        var d = new Date(ts);
+        var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+        return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear() +
+          ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      }
+
+      function formatTime(ts) {
+        if (!ts) return '';
+        var d = new Date(ts);
+        var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+        return pad(d.getHours()) + ':' + pad(d.getMinutes());
+      }
+
+      function formatDuration(startTs, endTs) {
+        if (!startTs || !endTs || endTs < startTs) return '—';
+        var mins = Math.round((endTs - startTs) / 60000);
+        var h = Math.floor(mins / 60);
+        var m = mins % 60;
+        if (h === 0) return m + ' мин';
+        return h + ' ч ' + m + ' мин';
+      }
+
+      function parseNum(str) {
+        if (str === null || str === undefined) return 0;
+        var s = String(str).split(',').join('.').trim();
+        var n = parseFloat(s);
+        return isNaN(n) || n < 0 ? 0 : n;
+      }
+
+      function esc(str) {
+        if (!str) return '';
+        return String(str)
+          .split('&').join('&amp;')
+          .split('<').join('&lt;')
+          .split('>').join('&gt;')
+          .split('"').join('&quot;');
+      }
+
+      /* Хранилище подсказок в localStorage */
+      function getHints(key) {
+        try {
+          var raw = localStorage.getItem('fd_hints_' + key);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function addHint(key, value) {
+        if (!value || !String(value).trim()) return;
+        var v = String(value).trim();
+        var list = getHints(key).filter(function (x) { return x !== v; });
+        list.unshift(v);
+        if (list.length > 12) list = list.slice(0, 12);
+        try {
+          localStorage.setItem('fd_hints_' + key, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      /* =========================================================
+         4. INDEXEDDB (ВСЁ В ПРОМИСАХ)
+         ========================================================= */
+      function openDB() {
+        return new Promise(function (resolve, reject) {
+          if (!window.indexedDB) {
+            reject(new Error('Ваш браузер не поддерживает IndexedDB.'));
+            return;
+          }
+          var req = window.indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = function (e) {
+            var database = e.target.result;
+            if (!database.objectStoreNames.contains('trips')) {
+              database.createObjectStore('trips', { keyPath: 'id' });
+            }
+            if (!database.objectStoreNames.contains('catches')) {
+              var cs = database.createObjectStore('catches', { keyPath: 'id' });
+              cs.createIndex('tripId', 'tripId', { unique: false });
+            }
+          };
+          req.onsuccess = function (e) {
+            db = e.target.result;
+            resolve(db);
+          };
+          req.onerror = function () {
+            reject(new Error('Не удалось открыть базу данных IndexedDB.'));
+          };
+        });
+      }
+
+      function dbGetAll(storeName) {
+        return new Promise(function (resolve, reject) {
+          var tx = db.transaction(storeName, 'readonly');
+          var req = tx.objectStore(storeName).getAll();
+          req.onsuccess = function () { resolve(req.result || []); };
+          req.onerror = function () { reject(req.error); };
+        });
+      }
+
+      function dbPut(storeName, obj) {
+        return new Promise(function (resolve, reject) {
+          var tx = db.transaction(storeName, 'readwrite');
+          var req = tx.objectStore(storeName).put(obj);
+          req.onsuccess = function () {
+            state.statsCache = null;
+            resolve(obj);
+          };
+          req.onerror = function () { reject(req.error); };
+        });
+      }
+
+      function dbDelete(storeName, id) {
+        return new Promise(function (resolve, reject) {
+          var tx = db.transaction(storeName, 'readwrite');
+          var req = tx.objectStore(storeName).delete(id);
+          req.onsuccess = function () {
+            state.statsCache = null;
+            resolve();
+          };
+          req.onerror = function () { reject(req.error); };
+        });
+      }
+
+      function reloadAllData() {
+        return Promise.all([dbGetAll('trips'), dbGetAll('catches')]).then(function (res) {
+          state.trips = res[0].sort(function (a, b) { return (b.startTime || 0) - (a.startTime || 0); });
+          state.catches = res[1].sort(function (a, b) { return (b.time || 0) - (a.time || 0); });
+          state.statsCache = null;
+        });
+      }
+
+      /* =========================================================
+         5. СЖАТИЕ ФОТО ПО ОДНОМУ (1024px + 200px)
+         ========================================================= */
+      function compressImageFile(file) {
+        return new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            var img = new Image();
+            img.onload = function () {
+              var full = resizeToDataUrl(img, 1024, 0.75);
+              var thumb = resizeToDataUrl(img, 200, 0.7);
+              resolve({ full: full, thumb: thumb });
+            };
+            img.onerror = function () { reject(new Error('Ошибка чтения изображения')); };
+            img.src = ev.target.result;
+          };
+          reader.onerror = function () { reject(new Error('Ошибка чтения файла')); };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function resizeToDataUrl(img, maxSide, quality) {
+        var w = img.width;
+        var h = img.height;
+        if (w > h && w > maxSide) {
+          h = Math.round(h * maxSide / w);
+          w = maxSide;
+        } else if (h >= w && h > maxSide) {
+          w = Math.round(w * maxSide / h);
+          h = maxSide;
+        }
+        var canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        var dataUrl = canvas.toDataURL('image/jpeg', quality);
+        /* Обнуляем canvas после использования для экономии памяти на iOS */
+        canvas.width = 0;
+        canvas.height = 0;
+        canvas = null;
+        return dataUrl;
+      }
+
+      function processFilesSequentially(files, targetArray, renderFn) {
+        var idx = 0;
+        function next() {
+          if (idx >= files.length) {
+            renderFn();
+            return;
+          }
+          compressImageFile(files[idx]).then(function (res) {
+            targetArray.push(res);
+            idx++;
+            next();
+          }).catch(function () {
+            idx++;
+            next();
+          });
+        }
+        next();
+      }
+
+      /* =========================================================
+         6. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ДЛЯ ЧИПОВ И ФОРМ
+         ========================================================= */
+      function renderChips(containerId, items, selectedVal, onSelect, isColor) {
+        var el = document.getElementById(containerId);
+        el.innerHTML = '';
+        items.forEach(function (item) {
+          var label = isColor ? item.name : item;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip' + (selectedVal === label ? ' selected' : '');
+          if (isColor) {
+            var dot = document.createElement('span');
+            dot.className = 'color-dot';
+            dot.style.backgroundColor = item.hex;
+            btn.appendChild(dot);
+          }
+          btn.appendChild(document.createTextNode(label));
+          btn.onclick = function () {
+            onSelect(label);
+          };
+          el.appendChild(btn);
+        });
+      }
+
+      function renderHintChips(containerId, hintKey, onPick) {
+        var el = document.getElementById(containerId);
+        if (!el) return;
+        var hints = getHints(hintKey);
+        el.innerHTML = '';
+        hints.forEach(function (h) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'sug-chip';
+          b.textContent = h;
+          b.onclick = function () { onPick(h); };
+          el.appendChild(b);
+        });
+      }
+
+      function renderThumbs(containerId, photosArr) {
+        var el = document.getElementById(containerId);
+        el.innerHTML = '';
+        photosArr.forEach(function (p, i) {
+          var box = document.createElement('div');
+          box.className = 'thumb-box';
+          var img = document.createElement('img');
+          img.src = p.thumb || p.full;
+          var del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'thumb-del';
+          del.textContent = '×';
+          del.onclick = function () {
+            photosArr.splice(i, 1);
+            renderThumbs(containerId, photosArr);
+          };
+          box.appendChild(img);
+          box.appendChild(del);
+          el.appendChild(box);
+        });
+      }
+
+      /* =========================================================
+         7. НАВИГАЦИЯ И ВКЛАДКИ
+         ========================================================= */
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        var panes = document.querySelectorAll('.tab-pane');
+        for (var i = 0; i < panes.length; i++) {
+          panes[i].classList.remove('active');
+        }
+        document.getElementById('tab-' + tabName).classList.add('active');
+
+        var items = document.querySelectorAll('.tab-item');
+        for (var j = 0; j < items.length; j++) {
+          items[j].classList.toggle('active', items[j].getAttribute('data-tab') === tabName);
+        }
+
+        var rightBtn = document.getElementById('nav-right-btn');
+        rightBtn.classList.toggle('hidden', tabName !== 'trips');
+
+        var titleMap = { trips: 'Рыбалки', stats: 'Статистика', settings: 'Настройки' };
+        document.getElementById('nav-title-small').textContent = titleMap[tabName];
+        document.getElementById('nav-title-small').classList.remove('visible');
+
+        if (tabName === 'stats') renderStats();
+        if (tabName === 'settings') checkBackupReminder();
+      }
+
+      /* Сворачивание Large Title при прокрутке */
+      function bindScrollTitle(scrollEl) {
+        scrollEl.addEventListener('scroll', function () {
+          var small = document.getElementById('nav-title-small');
+          if (scrollEl.scrollTop > 36) {
+            small.classList.add('visible');
+          } else {
+            small.classList.remove('visible');
+          }
+        });
+      }
+
+      /* =========================================================
+         8. ФИЛЬТРАЦИЯ И ОТОБРАЖЕНИЕ СПИСКА РЫБАЛОК / РЫБ
+         ========================================================= */
+      function getTripCatches(tripId) {
+        return state.catches.filter(function (c) { return c.tripId === tripId; });
+      }
+
+      function getTopLureForCatches(catches) {
+        if (!catches.length) return null;
+        var map = {};
+        catches.forEach(function (c) {
+          var key = [c.lureType || '—', c.model || '—', c.color || '—'].join(' · ');
+          if (!map[key]) map[key] = { label: key, count: 0, weight: 0 };
+          map[key].count += 1;
+          map[key].weight += (c.weight || 0);
+        });
+        var best = null;
+        Object.keys(map).forEach(function (k) {
+          var item = map[k];
+          if (!best || item.count > best.count || (item.count === best.count && item.weight > best.weight)) {
+            best = item;
+          }
+        });
+        return best;
+      }
+
+      function matchesPeriod(ts, period) {
+        if (period === 'all') return true;
+        var now = Date.now();
+        if (period === '7') return ts >= now - 7 * 86400000;
+        if (period === '30') return ts >= now - 30 * 86400000;
+        if (period === 'year') {
+          var y = new Date().getFullYear();
+          return new Date(ts).getFullYear() === y;
+        }
+        return true;
+      }
+
+      function filterTripsList() {
+        var f = state.filters;
+        return state.trips.filter(function (t) {
+          if (!matchesPeriod(t.startTime, f.period)) return false;
+          if (f.platform !== 'all' && t.platform !== f.platform) return false;
+          if (f.location && (!t.location || t.location.toLowerCase().indexOf(f.location.toLowerCase()) === -1)) return false;
+          var tc = getTripCatches(t.id);
+          if (f.result === 'with' && tc.length === 0) return false;
+          if (f.result === 'without' && tc.length > 0) return false;
+
+          if (f.species !== 'all' || f.method !== 'all' || f.lureType !== 'all' || f.color) {
+            var hasMatch = tc.some(function (c) {
+              if (f.species !== 'all' && c.species !== f.species) return false;
+              if (f.method !== 'all' && c.method !== f.method) return false;
+              if (f.lureType !== 'all' && c.lureType !== f.lureType) return false;
+              if (f.color) {
+                var q = f.color.toLowerCase();
+                var col = (c.color || '').toLowerCase();
+                var cat = (c.colorCategory || '').toLowerCase();
+                if (col.indexOf(q) === -1 && cat.indexOf(q) === -1) return false;
+              }
+              return true;
+            });
+            if (!hasMatch) return false;
+          }
+          return true;
+        });
+      }
+
+      function filterCatchesList() {
+        var f = state.filters;
+        var tripMap = {};
+        state.trips.forEach(function (t) { tripMap[t.id] = t; });
+        return state.catches.filter(function (c) {
+          var t = tripMap[c.tripId];
+          if (!t) return false;
+          if (!matchesPeriod(c.time || t.startTime, f.period)) return false;
+          if (f.platform !== 'all' && t.platform !== f.platform) return false;
+          if (f.location && (!t.location || t.location.toLowerCase().indexOf(f.location.toLowerCase()) === -1)) return false;
+          if (f.species !== 'all' && c.species !== f.species) return false;
+          if (f.method !== 'all' && c.method !== f.method) return false;
+          if (f.lureType !== 'all' && c.lureType !== f.lureType) return false;
+          if (f.color) {
+            var q = f.color.toLowerCase();
+            if ((c.color || '').toLowerCase().indexOf(q) === -1 && (c.colorCategory || '').toLowerCase().indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderTripsOrCatches() {
+        /* Плашка активной рыбалки */
+        var activeTrip = null;
+        for (var i = 0; i < state.trips.length; i++) {
+          if (state.trips[i].status === 'active') { activeTrip = state.trips[i]; break; }
+        }
+        var banner = document.getElementById('active-trip-banner');
+        if (activeTrip) {
+          banner.classList.remove('hidden');
+          document.getElementById('active-banner-sub').textContent =
+            (activeTrip.location || 'Без локации') + ' · ' + formatDate(activeTrip.startTime);
+          banner.onclick = function () { openTripDetail(activeTrip.id); };
+        } else {
+          banner.classList.add('hidden');
+        }
+
+        var container = document.getElementById('trips-list-container');
+        container.innerHTML = '';
+        var loadMoreBtn = document.getElementById('load-more-btn');
+
+        if (state.listMode === 'trips') {
+          var list = filterTripsList();
+          document.getElementById('filter-count-label').textContent = 'Найдено: ' + list.length;
+          if (list.length === 0) {
+            container.innerHTML = '<div class="card muted" style="text-align:center;padding:30px 16px;">Рыбалок пока нет. Нажмите «＋» сверху, чтобы начать.</div>';
+            loadMoreBtn.classList.add('hidden');
+            return;
+          }
+          var slice = list.slice(0, state.visibleCount);
+          slice.forEach(function (t) {
+            var tc = getTripCatches(t.id);
+            var totalW = tc.reduce(function (s, c) { return s + (c.weight || 0); }, 0);
+            var topLure = getTopLureForCatches(tc);
+            var thumbSrc = (t.photos && t.photos[0] && (t.photos[0].thumb || t.photos[0].full)) || '';
+            if (!thumbSrc) {
+              for (var k = 0; k < tc.length; k++) {
+                if (tc[k].photos && tc[k].photos[0]) {
+                  thumbSrc = tc[k].photos[0].thumb || tc[k].photos[0].full;
+                  break;
+                }
+              }
+            }
+
+            var card = document.createElement('div');
+            card.className = 'card clickable' + (tc.length === 0 && t.status !== 'active' ? ' empty-trip' : '');
+            card.onclick = function () { openTripDetail(t.id); };
+
+            var html = '<div style="display:flex;align-items:center;justify-content:space-between;">' +
+              '<div style="flex:1;min-width:0;">' +
+              '<div style="display:flex;align-items:center;">' +
+              (t.status === 'active' ? '<span class="dot-live"></span>' : '') +
+              '<span class="bold" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(t.location || 'Без локации') + '</span>' +
+              '</div>' +
+              '<div class="small muted mt-8">' + formatDate(t.startTime) + ' · ' + esc(t.platform || '') + '</div>' +
+              '<div class="small mt-8">' +
+              (tc.length > 0
+                ? 'Рыб: <b>' + tc.length + '</b> · Вес: <b>' + totalW.toFixed(2) + ' кг</b>'
+                : '<span class="muted">Ничего не клюнуло</span>') +
+              '</div>' +
+              (topLure ? '<div class="small muted mt-8" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Топ: ' + esc(topLure.label) + '</div>' : '') +
+              '</div>' +
+              (thumbSrc ? '<img class="card-thumb" src="' + thumbSrc + '" alt="">' : '') +
+              '</div>';
+            card.innerHTML = html;
+            container.appendChild(card);
+          });
+          loadMoreBtn.classList.toggle('hidden', list.length <= state.visibleCount);
+        } else {
+          var clist = filterCatchesList();
+          document.getElementById('filter-count-label').textContent = 'Найдено рыб: ' + clist.length;
+          if (clist.length === 0) {
+            container.innerHTML = '<div class="card muted" style="text-align:center;padding:30px 16px;">Пойманных рыб пока нет.</div>';
+            loadMoreBtn.classList.add('hidden');
+            return;
+          }
+          var tripMap = {};
+          state.trips.forEach(function (t) { tripMap[t.id] = t; });
+          var cslice = clist.slice(0, state.visibleCount);
+          cslice.forEach(function (c) {
+            var t = tripMap[c.tripId];
+            var thumb = (c.photos && c.photos[0]) ? (c.photos[0].thumb || c.photos[0].full) : '';
+            var card = document.createElement('div');
+            card.className = 'card clickable';
+            card.onclick = function () { if (t) openTripDetail(t.id); };
+            card.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;">' +
+              '<div style="flex:1;min-width:0;">' +
+              '<div class="bold">' + esc(c.species || 'Рыба') + ' · ' + (c.weight ? c.weight.toFixed(2) + ' кг' : 'вес не указан') + '</div>' +
+              '<div class="small muted mt-8">' + formatDate(c.time) + (t ? ' · ' + esc(t.location || '') : '') + '</div>' +
+              '<div class="small mt-8">' + esc([c.lureType, c.model, c.color].filter(Boolean).join(' · ') || 'Приманка не указана') + '</div>' +
+              '</div>' +
+              (thumb ? '<img class="card-thumb" src="' + thumb + '" alt="">' : '') +
+              '</div>';
+            container.appendChild(card);
+          });
+          loadMoreBtn.classList.toggle('hidden', clist.length <= state.visibleCount);
+        }
+      }
+
+      /* =========================================================
+         9. ЭКРАН РЫБАЛКИ И ИТОГИ
+         ========================================================= */
+      function openTripDetail(tripId) {
+        state.selectedTripId = tripId;
+        var pane = document.getElementById('trip-detail-pane');
+        pane.classList.add('open');
+        renderTripDetail();
+      }
+
+      function closeTripDetail() {
+        state.selectedTripId = null;
+        document.getElementById('trip-detail-pane').classList.remove('open');
+      }
+
+      function buildTripSummaryText(trip, tc) {
+        var totalW = tc.reduce(function (s, c) { return s + (c.weight || 0); }, 0);
+        var lines = [
+          'Рыбалка: ' + (trip.location || 'Без локации'),
+          'Дата: ' + formatDate(trip.startTime) + (trip.endTime ? ' — ' + formatTime(trip.endTime) : ''),
+          'Формат: ' + (trip.platform || '—')
+        ];
+        if (tc.length === 0) {
+          lines.push('Итог: Ничего не клюнуло');
+        } else {
+          lines.push('Всего рыб: ' + tc.length + ' шт., общий вес: ' + totalW.toFixed(2) + ' кг');
+          var topL = getTopLureForCatches(tc);
+          if (topL) lines.push('Топ приманка: ' + topL.label + ' (' + topL.count + ' шт., ' + topL.weight.toFixed(2) + ' кг)');
+        }
+        return lines.join('\n');
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            alert('Итог скопирован в буфер обмена');
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          alert('Итог скопирован');
+        } catch (e) {
+          alert('Не удалось скопировать');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function renderTripDetail() {
+        var emptyEl = document.getElementById('trip-detail-empty');
+        var contentEl = document.getElementById('trip-detail-content');
+        var trip = null;
+        for (var i = 0; i < state.trips.length; i++) {
+          if (state.trips[i].id === state.selectedTripId) { trip = state.trips[i]; break; }
+        }
+        if (!trip) {
+          emptyEl.classList.remove('hidden');
+          contentEl.classList.add('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+        contentEl.classList.remove('hidden');
+
+        var tc = getTripCatches(trip.id);
+        var totalW = tc.reduce(function (s, c) { return s + (c.weight || 0); }, 0);
+
+        var html = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">' +
+          '<button type="button" id="detail-back-btn" class="nav-btn mobile-only-back" style="padding-left:0;">‹ Назад</button>' +
+          '<div style="display:flex;">' +
+          '<button type="button" id="detail-edit-btn" class="nav-btn">Изм.</button>' +
+          '<button type="button" id="detail-del-btn" class="nav-btn" style="color:var(--red);">Удалить</button>' +
+          '</div></div>';
+
+        html += '<div class="card">' +
+          '<div style="display:flex;align-items:center;">' +
+          (trip.status === 'active' ? '<span class="dot-live"></span>' : '') +
+          '<h2 style="margin:0;font-size:22px;">' + esc(trip.location || 'Без локации') + '</h2>' +
+          '</div>' +
+          '<div class="small muted mt-8">' + formatDate(trip.startTime) +
+          (trip.endTime ? ' — ' + formatDate(trip.endTime) : ' (идёт)') + ' · ' + esc(trip.platform || '') + '</div>' +
+          '<div class="mt-12" style="font-size:18px;font-weight:700;">Рыб: ' + tc.length + ' · Вес: ' + totalW.toFixed(2) + ' кг</div>' +
+          (trip.note ? '<div class="small muted mt-8">' + esc(trip.note) + '</div>' : '') +
+          '</div>';
+
+        /* Кнопки управления рыбалкой */
+        html += '<div class="input-row mb-8">';
+        html += '<button type="button" id="detail-add-catch-btn" class="btn btn-primary" style="flex:1.4;">＋ Добавить рыбу</button>';
+        if (trip.status === 'active') {
+          html += '<button type="button" id="detail-finish-btn" class="btn btn-secondary" style="flex:1;">Завершить</button>';
+        } else {
+          html += '<button type="button" id="detail-reopen-btn" class="btn btn-secondary" style="flex:1;">Открыть снова</button>';
+        }
+        html += '</div>';
+
+        /* Итоги, если рыбалка завершена */
+        if (trip.status === 'finished') {
+          html += '<div class="section-header">Итоги рыбалки</div>';
+          if (tc.length === 0) {
+            html += '<div class="card muted" style="text-align:center;padding:20px;">Ничего не клюнуло</div>';
+          } else {
+            var maxFish = tc.reduce(function (m, c) { return (c.weight || 0) > (m.weight || 0) ? c : m; }, tc[0]);
+            var topLure = getTopLureForCatches(tc);
+            var byType = {};
+            var byColor = {};
+            var bySpecies = {};
+            tc.forEach(function (c) {
+              var lt = c.lureType || 'Не указан';
+              byType[lt] = (byType[lt] || 0) + 1;
+              var col = c.color || 'Не указан';
+              byColor[col] = (byColor[col] || 0) + 1;
+              var sp = c.species || 'Другое';
+              if (!bySpecies[sp]) bySpecies[sp] = { count: 0, weight: 0 };
+              bySpecies[sp].count += 1;
+              bySpecies[sp].weight += (c.weight || 0);
+            });
+            var topType = Object.keys(byType).sort(function (a, b) { return byType[b] - byType[a]; })[0];
+            var topColor = Object.keys(byColor).sort(function (a, b) { return byColor[b] - byColor[a]; })[0];
+
+            html += '<div class="card">' +
+              '<div style="display:flex;justify-content:space-between;align-items:baseline;">' +
+              '<div><div style="font-size:26px;font-weight:700;">' + tc.length + ' шт. · ' + totalW.toFixed(2) + ' кг</div>' +
+              '<div class="small muted">Длительность: ' + formatDuration(trip.startTime, trip.endTime) + '</div></div>' +
+              '</div>' +
+              '<div class="small mt-12">Самая крупная: <b>' + esc(maxFish.species || 'Рыба') + ' ' + (maxFish.weight ? maxFish.weight.toFixed(2) + ' кг' : '') + '</b></div>' +
+              (topLure ? '<div class="small mt-8">ТОП ПРИМАНКА: <b>' + esc(topLure.label) + '</b> (' + topLure.count + ' шт., ' + topLure.weight.toFixed(2) + ' кг)</div>' : '') +
+              '<div class="small mt-8">Топ тип: <b>' + esc(topType) + '</b> · Топ цвет: <b>' + esc(topColor) + '</b></div>' +
+              '<div class="small mt-8">По видам: ' + Object.keys(bySpecies).map(function (s) {
+                return esc(s) + ' — ' + bySpecies[s].count + ' (' + bySpecies[s].weight.toFixed(2) + ' кг)';
+              }).join(', ') + '</div>' +
+              '<button type="button" id="copy-summary-btn" class="btn btn-secondary mt-12" style="width:100%;">Скопировать итог</button>' +
+              '</div>';
+          }
+        }
+
+        /* Список рыб */
+        html += '<div class="section-header">Улов (' + tc.length + ')</div>';
+        if (tc.length === 0) {
+          html += '<div class="card muted">Рыбы ещё не добавлены.</div>';
+        } else {
+          tc.forEach(function (c) {
+            var thumb = (c.photos && c.photos[0]) ? (c.photos[0].thumb || c.photos[0].full) : '';
+            html += '<div class="card" data-catch-id="' + c.id + '">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;">' +
+              '<div style="flex:1;min-width:0;">' +
+              '<div class="bold">' + esc(c.species || 'Рыба') +
+              (c.weight ? ' · ' + c.weight.toFixed(2) + ' кг' : '') +
+              (c.length ? ' · ' + c.length + ' см' : '') + '</div>' +
+              '<div class="small muted mt-8">' + formatTime(c.time) + ' · ' + esc(c.method || '') + '</div>' +
+              '<div class="small mt-8">' + esc([c.lureType, c.model, c.color].filter(Boolean).join(' · ')) + '</div>' +
+              (c.note ? '<div class="small muted mt-8">' + esc(c.note) + '</div>' : '') +
+              '</div>' +
+              (thumb ? '<img class="card-thumb" src="' + thumb + '" alt="">' : '') +
+              '</div>' +
+              '<div class="input-row mt-8">' +
+              '<button type="button" class="btn btn-secondary btn-sm edit-catch-btn" data-id="' + c.id + '" style="flex:1;">Редактировать</button>' +
+              '<button type="button" class="btn btn-danger btn-sm del-catch-btn" data-id="' + c.id + '" style="flex:1;">Удалить</button>' +
+              '</div></div>';
+          });
+        }
+
+        contentEl.innerHTML = html;
+
+        var backBtn = document.getElementById('detail-back-btn');
+        if (backBtn) backBtn.onclick = closeTripDetail;
+        document.getElementById('detail-edit-btn').onclick = function () { openTripModal(trip); };
+        document.getElementById('detail-del-btn').onclick = function () {
+          showActionSheet('Удалить рыбалку? Вместе с ней будут удалены все её рыбы (' + tc.length + ' шт.).', 'Удалить рыбалку', function () {
+            var ops = tc.map(function (c) { return dbDelete('catches', c.id); });
+            ops.push(dbDelete('trips', trip.id));
+            Promise.all(ops).then(reloadAllData).then(function () {
+              closeTripDetail();
+              renderTripsOrCatches();
+            });
+          });
+        };
+        document.getElementById('detail-add-catch-btn').onclick = function () { openCatchModal(trip, null); };
+
+        var finishBtn = document.getElementById('detail-finish-btn');
+        if (finishBtn) {
+          finishBtn.onclick = function () {
+            trip.status = 'finished';
+            if (!trip.endTime) trip.endTime = Date.now();
+            dbPut('trips', trip).then(reloadAllData).then(function () {
+              renderTripDetail();
+              renderTripsOrCatches();
+            });
+          };
+        }
+
+        var reopenBtn = document.getElementById('detail-reopen-btn');
+        if (reopenBtn) {
+          reopenBtn.onclick = function () {
+            trip.status = 'active';
+            dbPut('trips', trip).then(reloadAllData).then(function () {
+              renderTripDetail();
+              renderTripsOrCatches();
+            });
+          };
+        }
+
+        var copyBtn = document.getElementById('copy-summary-btn');
+        if (copyBtn) {
+          copyBtn.onclick = function () { copyText(buildTripSummaryText(trip, tc)); };
+        }
+
+        var editBtns = contentEl.querySelectorAll('.edit-catch-btn');
+        for (var e = 0; e < editBtns.length; e++) {
+          editBtns[e].onclick = function () {
+            var cid = this.getAttribute('data-id');
+            var cObj = tc.filter(function (x) { return x.id === cid; })[0];
+            if (cObj) openCatchModal(trip, cObj);
+          };
+        }
+
+        var delBtns = contentEl.querySelectorAll('.del-catch-btn');
+        for (var d = 0; d < delBtns.length; d++) {
+          delBtns[d].onclick = function () {
+            var cid = this.getAttribute('data-id');
+            showActionSheet('Удалить эту рыбу из улова?', 'Удалить рыбу', function () {
+              dbDelete('catches', cid).then(reloadAllData).then(function () {
+                renderTripDetail();
+                renderTripsOrCatches();
+              });
+            });
+          };
+        }
+      }
+
+      /* =========================================================
+         10. ФОРМА РЫБАЛКИ (MODAL)
+         ========================================================= */
+      var tripFormState = {
+        platform: 'С лодки',
+        method: '',
+        lureType: '',
+        colorCat: 'Кислота',
+        color: ''
+      };
+
+      function openTripModal(existingTrip) {
+        state.editingTripId = existingTrip ? existingTrip.id : null;
+        document.getElementById('trip-modal-title').textContent = existingTrip ? 'Редактировать рыбалку' : 'Новая рыбалка';
+        document.getElementById('t-location').value = existingTrip ? (existingTrip.location || '') : '';
+        document.getElementById('t-start').value = toLocalInputValue(existingTrip ? existingTrip.startTime : Date.now());
+        document.getElementById('t-end').value = (existingTrip && existingTrip.endTime) ? toLocalInputValue(existingTrip.endTime) : '';
+        document.getElementById('t-note').value = existingTrip ? (existingTrip.note || '') : '';
+
+        tripFormState.platform = existingTrip ? (existingTrip.platform || 'С лодки') : 'С лодки';
+        tripFormState.method = existingTrip ? (existingTrip.startMethod || '') : '';
+        tripFormState.lureType = existingTrip ? (existingTrip.startLureType || '') : '';
+        tripFormState.colorCat = existingTrip ? (existingTrip.startColorCategory || 'Кислота') : 'Кислота';
+        tripFormState.color = existingTrip ? (existingTrip.startColor || '') : '';
+        state.tripFormPhotos = existingTrip && existingTrip.photos ? existingTrip.photos.slice() : [];
+
+        renderTripFormControls();
+        renderHintChips('t-location-hints', 'location', function (val) {
+          document.getElementById('t-location').value = val;
+        });
+        renderThumbs('t-thumbs', state.tripFormPhotos);
+        document.getElementById('trip-modal').classList.add('open');
+      }
+
+      function renderTripFormControls() {
+        renderChips('t-platform-chips', PLATFORMS, tripFormState.platform, function (val) {
+          tripFormState.platform = val;
+          renderTripFormControls();
+        });
+        renderChips('t-method-chips', METHODS_LIST, tripFormState.method, function (val) {
+          tripFormState.method = (tripFormState.method === val) ? '' : val;
+          document.getElementById('t-method-other').classList.toggle('hidden', tripFormState.method !== 'Другое');
+          renderTripFormControls();
+        });
+        renderChips('t-lure-chips', LURE_TYPES, tripFormState.lureType, function (val) {
+          tripFormState.lureType = (tripFormState.lureType === val) ? '' : val;
+          document.getElementById('t-lure-other').classList.toggle('hidden', tripFormState.lureType !== 'Другое');
+          renderTripFormControls();
+        });
+
+        var segs = document.querySelectorAll('#t-color-cat-seg .seg-btn');
+        for (var i = 0; i < segs.length; i++) {
+          segs[i].classList.toggle('active', segs[i].getAttribute('data-cat') === tripFormState.colorCat);
+        }
+        renderChips('t-color-chips', COLORS[tripFormState.colorCat], tripFormState.color, function (val) {
+          tripFormState.color = (tripFormState.color === val) ? '' : val;
+          document.getElementById('t-color-other').classList.toggle('hidden', tripFormState.color !== 'Другое');
+          renderTripFormControls();
+        }, true);
+      }
+
+      function saveTripFromModal() {
+        var loc = document.getElementById('t-location').value.trim();
+        if (loc) addHint('location', loc);
+
+        var methodVal = tripFormState.method === 'Другое'
+          ? document.getElementById('t-method-other').value.trim()
+          : tripFormState.method;
+        var lureVal = tripFormState.lureType === 'Другое'
+          ? document.getElementById('t-lure-other').value.trim()
+          : tripFormState.lureType;
+        var colorVal = tripFormState.color === 'Другое'
+          ? document.getElementById('t-color-other').value.trim()
+          : tripFormState.color;
+
+        var existing = null;
+        if (state.editingTripId) {
+          for (var i = 0; i < state.trips.length; i++) {
+            if (state.trips[i].id === state.editingTripId) { existing = state.trips[i]; break; }
+          }
+        }
+
+        var tripObj = {
+          id: existing ? existing.id : uid(),
+          location: loc,
+          startTime: fromLocalInputValue(document.getElementById('t-start').value) || Date.now(),
+          endTime: fromLocalInputValue(document.getElementById('t-end').value),
+          platform: tripFormState.platform,
+          startMethod: methodVal,
+          startLureType: lureVal,
+          startColorCategory: tripFormState.colorCat,
+          startColor: colorVal,
+          photos: state.tripFormPhotos.slice(),
+          note: document.getElementById('t-note').value.trim(),
+          status: existing ? existing.status : 'active'
+        };
+
+        dbPut('trips', tripObj).then(reloadAllData).then(function () {
+          document.getElementById('trip-modal').classList.remove('open');
+          renderTripsOrCatches();
+          openTripDetail(tripObj.id);
+        });
+      }
+
+      /* =========================================================
+         11. ФОРМА УЛОВА (BOTTOM SHEET)
+         ========================================================= */
+      var catchFormState = {
+        tripId: null,
+        species: '',
+        method: '',
+        lureType: '',
+        colorCat: 'Кислота',
+        color: ''
+      };
+
+      function openCatchModal(trip, existingCatch) {
+        state.editingCatchId = existingCatch ? existingCatch.id : null;
+        catchFormState.tripId = trip.id;
+        document.getElementById('catch-modal-title').textContent = existingCatch ? 'Редактировать рыбу' : 'Новая рыба';
+
+        var tc = getTripCatches(trip.id);
+        var prev = tc.length > 0 ? tc[0] : null;
+
+        document.getElementById('c-time').value = toLocalInputValue(existingCatch ? existingCatch.time : Date.now());
+        document.getElementById('c-weight').value = (existingCatch && existingCatch.weight) ? String(existingCatch.weight) : '';
+        document.getElementById('c-length').value = (existingCatch && existingCatch.length) ? String(existingCatch.length) : '';
+        document.getElementById('c-note').value = existingCatch ? (existingCatch.note || '') : '';
+
+        /* Предзаполнение от предыдущей рыбы или из «Чем начинаю ловить» */
+        if (existingCatch) {
+          catchFormState.species = existingCatch.species || '';
+          catchFormState.method = existingCatch.method || '';
+          catchFormState.lureType = existingCatch.lureType || '';
+          catchFormState.colorCat = existingCatch.colorCategory || 'Кислота';
+          catchFormState.color = existingCatch.color || '';
+          document.getElementById('c-model').value = existingCatch.model || '';
+          state.catchFormPhotos = existingCatch.photos ? existingCatch.photos.slice() : [];
+        } else {
+          catchFormState.species = ''; /* Вид не выбран по умолчанию */
+          catchFormState.method = (prev && prev.method) || trip.startMethod || '';
+          catchFormState.lureType = (prev && prev.lureType) || trip.startLureType || '';
+          catchFormState.colorCat = (prev && prev.colorCategory) || trip.startColorCategory || 'Кислота';
+          catchFormState.color = (prev && prev.color) || trip.startColor || '';
+          document.getElementById('c-model').value = (prev && prev.model) || '';
+          state.catchFormPhotos = [];
+        }
+
+        document.getElementById('c-species-other').classList.add('hidden');
+        document.getElementById('c-method-other').classList.add('hidden');
+        document.getElementById('c-lure-other').classList.add('hidden');
+        document.getElementById('c-color-other').classList.add('hidden');
+
+        renderCatchFormControls();
+        renderHintChips('c-species-hints', 'species', function (v) {
+          catchFormState.species = v;
+          renderCatchFormControls();
+        });
+        renderHintChips('c-model-hints', 'model', function (v) {
+          document.getElementById('c-model').value = v;
+        });
+        renderThumbs('c-thumbs', state.catchFormPhotos);
+        document.getElementById('catch-modal').classList.add('open');
+      }
+
+      function renderCatchFormControls() {
+        renderChips('c-species-chips', SPECIES_LIST, catchFormState.species, function (val) {
+          catchFormState.species = (catchFormState.species === val) ? '' : val;
+          document.getElementById('c-species-other').classList.toggle('hidden', catchFormState.species !== 'Другое');
+          renderCatchFormControls();
+        });
+        renderChips('c-method-chips', METHODS_LIST, catchFormState.method, function (val) {
+          catchFormState.method = (catchFormState.method === val) ? '' : val;
+          document.getElementById('c-method-other').classList.toggle('hidden', catchFormState.method !== 'Другое');
+          renderCatchFormControls();
+        });
+        renderChips('c-lure-chips', LURE_TYPES, catchFormState.lureType, function (val) {
+          catchFormState.lureType = (catchFormState.lureType === val) ? '' : val;
+          document.getElementById('c-lure-other').classList.toggle('hidden', catchFormState.lureType !== 'Другое');
+          renderCatchFormControls();
+        });
+
+        var segs = document.querySelectorAll('#c-color-cat-seg .seg-btn');
+        for (var i = 0; i < segs.length; i++) {
+          segs[i].classList.toggle('active', segs[i].getAttribute('data-cat') === catchFormState.colorCat);
+        }
+        renderChips('c-color-chips', COLORS[catchFormState.colorCat], catchFormState.color, function (val) {
+          catchFormState.color = (catchFormState.color === val) ? '' : val;
+          document.getElementById('c-color-other').classList.toggle('hidden', catchFormState.color !== 'Другое');
+          renderCatchFormControls();
+        }, true);
+      }
+
+      function saveCatchFromModal(addMore) {
+        var sp = catchFormState.species === 'Другое'
+          ? document.getElementById('c-species-other').value.trim()
+          : catchFormState.species;
+        if (catchFormState.species === 'Другое' && sp) addHint('species', sp);
+
+        var mt = catchFormState.method === 'Другое'
+          ? document.getElementById('c-method-other').value.trim()
+          : catchFormState.method;
+        if (catchFormState.method === 'Другое' && mt) addHint('method', mt);
+
+        var lt = catchFormState.lureType === 'Другое'
+          ? document.getElementById('c-lure-other').value.trim()
+          : catchFormState.lureType;
+        if (catchFormState.lureType === 'Другое' && lt) addHint('lureType', lt);
+
+        var col = catchFormState.color === 'Другое'
+          ? document.getElementById('c-color-other').value.trim()
+          : catchFormState.color;
+        if (catchFormState.color === 'Другое' && col) addHint('color', col);
+
+        var model = document.getElementById('c-model').value.trim();
+        if (model) addHint('model', model);
+
+        var catchObj = {
+          id: state.editingCatchId || uid(),
+          tripId: catchFormState.tripId,
+          time: fromLocalInputValue(document.getElementById('c-time').value) || Date.now(),
+          species: sp || 'Другое',
+          weight: parseNum(document.getElementById('c-weight').value),
+          length: parseNum(document.getElementById('c-length').value),
+          method: mt,
+          lureType: lt,
+          colorCategory: catchFormState.colorCat,
+          color: col,
+          model: model,
+          photos: state.catchFormPhotos.slice(),
+          note: document.getElementById('c-note').value.trim()
+        };
+
+        dbPut('catches', catchObj).then(reloadAllData).then(function () {
+          renderTripDetail();
+          renderTripsOrCatches();
+          if (addMore) {
+            state.editingCatchId = null;
+            document.getElementById('c-time').value = toLocalInputValue(Date.now());
+            document.getElementById('c-weight').value = '';
+            document.getElementById('c-length').value = '';
+            document.getElementById('c-note').value = '';
+            state.catchFormPhotos = [];
+            renderThumbs('c-thumbs', state.catchFormPhotos);
+          } else {
+            document.getElementById('catch-modal').classList.remove('open');
+          }
+        });
+      }
+
+      /* =========================================================
+         12. СТАТИСТИКА (С КЭШИРОВАНИЕМ)
+         ========================================================= */
+      function renderStats() {
+        var container = document.getElementById('stats-container');
+        if (state.statsCache && state.statsCache.period === state.statsPeriod) {
+          container.innerHTML = state.statsCache.html;
+          return;
+        }
+
+        var trips = state.trips.filter(function (t) { return matchesPeriod(t.startTime, state.statsPeriod); });
+        if (trips.length === 0) {
+          container.innerHTML = '<div class="card muted" style="text-align:center;padding:36px 16px;">Нет данных за выбранный период.</div>';
+          return;
+        }
+
+        var tripIds = {};
+        trips.forEach(function (t) { tripIds[t.id] = true; });
+        var catches = state.catches.filter(function (c) { return tripIds[c.tripId]; });
+
+        var withCatch = 0;
+        trips.forEach(function (t) {
+          if (catches.some(function (c) { return c.tripId === t.id; })) withCatch++;
+        });
+        var withoutCatch = trips.length - withCatch;
+        var successPct = trips.length ? Math.round((withCatch / trips.length) * 100) : 0;
+        var avgFish = trips.length ? (catches.length / trips.length).toFixed(1) : '0.0';
+        var totalWeight = catches.reduce(function (s, c) { return s + (c.weight || 0); }, 0);
+        var avgWeight = catches.length ? (totalWeight / catches.length).toFixed(2) : '0.00';
+        var maxFish = catches.length ? catches.reduce(function (m, c) { return (c.weight || 0) > (m.weight || 0) ? c : m; }, catches[0]) : null;
+
+        var html = '<div class="card">' +
+          '<div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>Всего рыбалок</span><b>' + trips.length + '</b></div>' +
+          '<div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>С уловом / Без улова</span><b>' + withCatch + ' / ' + withoutCatch + ' (' + successPct + '%)</b></div>' +
+          '<div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>Среднее рыб за рыбалку</span><b>' + avgFish + '</b></div>' +
+          '<div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>Всего рыб и вес</span><b>' + catches.length + ' шт. · ' + totalWeight.toFixed(2) + ' кг</b></div>' +
+          '<div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>Средний вес рыбы</span><b>' + avgWeight + ' кг</b></div>' +
+          '<div style="display:flex;justify-content:space-between;"><span>Самая крупная</span><b>' + (maxFish ? esc(maxFish.species) + ' ' + (maxFish.weight ? maxFish.weight.toFixed(2) + ' кг' : '') : '—') + '</b></div>' +
+          '</div>';
+
+        function buildBars(title, mapObj) {
+          var keys = Object.keys(mapObj).sort(function (a, b) { return mapObj[b].count - mapObj[a].count; });
+          if (!keys.length) return '';
+          var maxVal = mapObj[keys[0]].count || 1;
+          var out = '<div class="section-header">' + title + '</div><div class="card">';
+          keys.slice(0, 8).forEach(function (k) {
+            var pct = Math.round((mapObj[k].count / maxVal) * 100);
+            out += '<div class="bar-row">' +
+              '<div class="bar-head"><span>' + esc(k) + '</span><span>' + mapObj[k].count + ' шт. (' + mapObj[k].weight.toFixed(2) + ' кг)</span></div>' +
+              '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;"></div></div>' +
+              '</div>';
+          });
+          out += '</div>';
+          return out;
+        }
+
+        var bySpecies = {}, byMethod = {}, byLure = {}, byColor = {}, byModel = {}, byLoc = {}, byCat = { 'Кислота': { count: 0, weight: 0 }, 'Натуралка': { count: 0, weight: 0 } };
+        var byPlatform = { 'С лодки': { count: 0, weight: 0 }, 'С берега': { count: 0, weight: 0 } };
+
+        trips.forEach(function (t) {
+          var p = t.platform || 'С берега';
+          if (!byPlatform[p]) byPlatform[p] = { count: 0, weight: 0 };
+          var tc = catches.filter(function (c) { return c.tripId === t.id; });
+          byPlatform[p].count += tc.length;
+          byPlatform[p].weight += tc.reduce(function (s, c) { return s + (c.weight || 0); }, 0);
+          var loc = t.location || 'Без локации';
+          if (!byLoc[loc]) byLoc[loc] = { count: 0, weight: 0 };
+          byLoc[loc].count += tc.length;
+          byLoc[loc].weight += tc.reduce(function (s, c) { return s + (c.weight || 0); }, 0);
+        });
+
+        catches.forEach(function (c) {
+          var w = c.weight || 0;
+          var add = function (m, k) {
+            if (!k) return;
+            if (!m[k]) m[k] = { count: 0, weight: 0 };
+            m[k].count += 1;
+            m[k].weight += w;
+          };
+          add(bySpecies, c.species || 'Другое');
+          add(byMethod, c.method || 'Не указан');
+          add(byLure, c.lureType || 'Не указан');
+          add(byColor, c.color || 'Не указан');
+          add(byModel, c.model);
+          if (c.colorCategory && byCat[c.colorCategory]) {
+            byCat[c.colorCategory].count += 1;
+            byCat[c.colorCategory].weight += w;
+          }
+        });
+
+        html += buildBars('По видам', bySpecies);
+        html += buildBars('Кислота vs Натуралка', byCat);
+        html += buildBars('По типам приманок', byLure);
+        html += buildBars('Топ оттенков', byColor);
+        html += buildBars('По способам ловли', byMethod);
+        html += buildBars('Топ моделей', byModel);
+        html += buildBars('Топ локаций', byLoc);
+        html += buildBars('Лодка vs Берег', byPlatform);
+
+        state.statsCache = { period: state.statsPeriod, html: html };
+        container.innerHTML = html;
+      }
+
+      /* =========================================================
+         13. ACTION SHEET И НАСТРОЙКИ (ЭКСПОРТ / ИМПОРТ)
+         ========================================================= */
+      function showActionSheet(title, confirmLabel, onConfirm) {
+        document.getElementById('as-title').textContent = title;
+        document.getElementById('as-confirm-btn').textContent = confirmLabel;
+        state.asCallback = onConfirm;
+        document.getElementById('action-sheet-modal').classList.add('open');
+      }
+
+      function checkBackupReminder() {
+        var last = parseInt(localStorage.getItem('fd_last_backup') || '0', 10);
+        var card = document.getElementById('backup-reminder-card');
+        if (!last || (Date.now() - last) > 30 * 86400000) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      }
+
+      function downloadFile(filename, content, mime) {
+        var blob = new Blob([content], { type: mime });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      /* =========================================================
+         14. PWA: ИКОНКА, MANIFEST И SERVICE WORKER
+         ========================================================= */
+      function initPWA() {
+        /* Генерируем иконку 180x180 PNG с рыбой */
+        try {
+          var c = document.createElement('canvas');
+          c.width = 180;
+          c.height = 180;
+          var ctx = c.getContext('2d');
+          ctx.fillStyle = '#007AFF';
+          ctx.fillRect(0, 0, 180, 180);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.ellipse(98, 90, 48, 28, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(52, 90);
+          ctx.lineTo(26, 66);
+          ctx.lineTo(26, 114);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#007AFF';
+          ctx.beginPath();
+          ctx.arc(124, 84, 5, 0, Math.PI * 2);
+          ctx.fill();
+          var iconUrl = c.toDataURL('image/png');
+          document.getElementById('apple-touch-icon').setAttribute('href', iconUrl);
+          c.width = 0; c.height = 0;
+
+          var manifest = {
+            name: 'Дневник рыбака',
+            short_name: 'Рыбалка',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#F2F2F7',
+            theme_color: '#007AFF',
+            icons: [{ src: iconUrl, sizes: '180x180', type: 'image/png' }]
+          };
+          var mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+          document.getElementById('app-manifest').setAttribute('href', URL.createObjectURL(mBlob));
+        } catch (e) {}
+
+        /* Регистрация Service Worker только при HTTPS / localhost */
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          try {
+            var swCode = 'self.addEventListener("install",function(e){self.skipWaiting();});' +
+              'self.addEventListener("fetch",function(e){e.respondWith(fetch(e.request).catch(function(){return caches.match(e.request);}));});';
+            var swBlob = new Blob([swCode], { type: 'application/javascript' });
+            navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function () {});
+          } catch (e) {}
+        }
+      }
+
+      /* =========================================================
+         15. ИНИЦИАЛИЗАЦИЯ СОБЫТИЙ И ЗАПУСК
+         ========================================================= */
+      function bindEvents() {
+        /* Вкладки */
+        var tabItems = document.querySelectorAll('.tab-item');
+        for (var i = 0; i < tabItems.length; i++) {
+          tabItems[i].onclick = function () {
+            switchTab(this.getAttribute('data-tab'));
+          };
+        }
+
+        /* Кнопка "+" */
+        document.getElementById('nav-right-btn').onclick = function () {
+          openTripModal(null);
+        };
+
+        /* Сегмент Рыбалки / Все рыбы */
+        var modeBtns = document.querySelectorAll('#trips-mode-seg .seg-btn');
+        for (var m = 0; m < modeBtns.length; m++) {
+          modeBtns[m].onclick = function () {
+            for (var k = 0; k < modeBtns.length; k++) modeBtns[k].classList.remove('active');
+            this.classList.add('active');
+            state.listMode = this.getAttribute('data-mode');
+            state.visibleCount = PAGE_SIZE;
+            renderTripsOrCatches();
+          };
+        }
+
+        /* Фильтры */
+        document.getElementById('toggle-filters-btn').onclick = function () {
+          document.getElementById('filters-panel').classList.toggle('hidden');
+        };
+        document.getElementById('f-apply-btn').onclick = function () {
+          state.filters.period = document.getElementById('f-period').value;
+          state.filters.result = document.getElementById('f-result').value;
+          state.filters.platform = document.getElementById('f-platform').value;
+          state.filters.species = document.getElementById('f-species').value;
+          state.filters.method = document.getElementById('f-method').value;
+          state.filters.lureType = document.getElementById('f-lure-type').value;
+          state.filters.color = document.getElementById('f-color').value.trim();
+          state.filters.location = document.getElementById('f-location').value.trim();
+          state.visibleCount = PAGE_SIZE;
+          document.getElementById('filters-panel').classList.add('hidden');
+          renderTripsOrCatches();
+        };
+        document.getElementById('f-reset-btn').onclick = function () {
+          document.getElementById('f-period').value = 'all';
+          document.getElementById('f-result').value = 'all';
+          document.getElementById('f-platform').value = 'all';
+          document.getElementById('f-species').value = 'all';
+          document.getElementById('f-method').value = 'all';
+          document.getElementById('f-lure-type').value = 'all';
+          document.getElementById('f-color').value = '';
+          document.getElementById('f-location').value = '';
+          state.filters = { period: 'all', result: 'all', platform: 'all', species: 'all', method: 'all', lureType: 'all', color: '', location: '' };
+          renderTripsOrCatches();
+        };
+
+        document.getElementById('load-more-btn').onclick = function () {
+          state.visibleCount += PAGE_SIZE;
+          renderTripsOrCatches();
+        };
+
+        /* Форма рыбалки */
+        document.getElementById('trip-cancel-btn').onclick = function () {
+          document.getElementById('trip-modal').classList.remove('open');
+        };
+        document.getElementById('trip-save-btn').onclick = saveTripFromModal;
+        document.getElementById('t-gps-btn').onclick = function () {
+          var btn = this;
+          if (!navigator.geolocation) {
+            alert('Геолокация не поддерживается.');
+            return;
+          }
+          btn.textContent = '…';
+          navigator.geolocation.getCurrentPosition(function (pos) {
+            btn.textContent = 'GPS';
+            document.getElementById('t-location').value = pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5);
+          }, function () {
+            btn.textContent = 'GPS';
+            alert('Не удалось получить координаты (таймаут 10 с).');
+          }, { enableHighAccuracy: true, timeout: 10000 });
+        };
+
+        var tCatBtns = document.querySelectorAll('#t-color-cat-seg .seg-btn');
+        for (var tc = 0; tc < tCatBtns.length; tc++) {
+          tCatBtns[tc].onclick = function () {
+            tripFormState.colorCat = this.getAttribute('data-cat');
+            tripFormState.color = '';
+            renderTripFormControls();
+          };
+        }
+
+        document.getElementById('t-photo-btn').onclick = function () {
+          document.getElementById('t-photo-input').click();
+        };
+        document.getElementById('t-photo-input').onchange = function (e) {
+          if (e.target.files && e.target.files.length) {
+            processFilesSequentially(e.target.files, state.tripFormPhotos, function () {
+              renderThumbs('t-thumbs', state.tripFormPhotos);
+            });
+          }
+          e.target.value = '';
+        };
+
+        /* Форма улова */
+        document.getElementById('catch-cancel-btn').onclick = function () {
+          document.getElementById('catch-modal').classList.remove('open');
+        };
+        document.getElementById('catch-save-top-btn').onclick = function () { saveCatchFromModal(false); };
+        document.getElementById('catch-save-btn').onclick = function () { saveCatchFromModal(false); };
+        document.getElementById('catch-save-more-btn').onclick = function () { saveCatchFromModal(true); };
+
+        var cCatBtns = document.querySelectorAll('#c-color-cat-seg .seg-btn');
+        for (var cc = 0; cc < cCatBtns.length; cc++) {
+          cCatBtns[cc].onclick = function () {
+            catchFormState.colorCat = this.getAttribute('data-cat');
+            catchFormState.color = '';
+            renderCatchFormControls();
+          };
+        }
+
+        document.getElementById('c-photo-btn').onclick = function () {
+          document.getElementById('c-photo-input').click();
+        };
+        document.getElementById('c-photo-input').onchange = function (e) {
+          if (e.target.files && e.target.files.length) {
+            processFilesSequentially(e.target.files, state.catchFormPhotos, function () {
+              renderThumbs('c-thumbs', state.catchFormPhotos);
+            });
+          }
+          e.target.value = '';
+        };
+
+        /* Action Sheet */
+        document.getElementById('as-cancel-btn').onclick = function () {
+          document.getElementById('action-sheet-modal').classList.remove('open');
+          state.asCallback = null;
+        };
+        document.getElementById('as-confirm-btn').onclick = function () {
+          document.getElementById('action-sheet-modal').classList.remove('open');
+          if (state.asCallback) state.asCallback();
+          state.asCallback = null;
+        };
+
+        /* Статистика: период */
+        var stBtns = document.querySelectorAll('#stats-period-seg .seg-btn');
+        for (var sb = 0; sb < stBtns.length; sb++) {
+          stBtns[sb].onclick = function () {
+            for (var k = 0; k < stBtns.length; k++) stBtns[k].classList.remove('active');
+            this.classList.add('active');
+            state.statsPeriod = this.getAttribute('data-period');
+            renderStats();
+          };
+        }
+
+        /* Настройки: экспорт / импорт / очистка */
+        document.getElementById('btn-export-json').onclick = function () {
+          var payload = JSON.stringify({ trips: state.trips, catches: state.catches, exportedAt: Date.now() });
+          downloadFile('fishing-backup-' + new Date().toISOString().slice(0, 10) + '.json', payload, 'application/json');
+          localStorage.setItem('fd_last_backup', String(Date.now()));
+          checkBackupReminder();
+        };
+
+        document.getElementById('btn-import-json').onclick = function () {
+          document.getElementById('import-json-input').click();
+        };
+        document.getElementById('import-json-input').onchange = function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var r = new FileReader();
+          r.onload = function (ev) {
+            try {
+              var data = JSON.parse(ev.target.result);
+              var ops = [];
+              (data.trips || []).forEach(function (t) { ops.push(dbPut('trips', t)); });
+              (data.catches || []).forEach(function (c) { ops.push(dbPut('catches', c)); });
+              Promise.all(ops).then(reloadAllData).then(function () {
+                renderTripsOrCatches();
+                alert('Импорт успешно завершён!');
+              });
+            } catch (err) {
+              alert('Ошибка чтения файла JSON.');
+            }
+          };
+          r.readAsText(file);
+          e.target.value = '';
+        };
+
+        document.getElementById('btn-export-csv').onclick = function () {
+          var tripMap = {};
+          state.trips.forEach(function (t) { tripMap[t.id] = t; });
+          var rows = ['Дата;Локация;Платформа;Вид;Вес (кг);Длина (см);Способ;Приманка;Категория цвета;Цвет;Модель;Заметка'];
+          state.catches.forEach(function (c) {
+            var t = tripMap[c.tripId] || {};
+            var cols = [
+              formatDate(c.time), t.location || '', t.platform || '', c.species || '',
+              c.weight || 0, c.length || 0, c.method || '', c.lureType || '',
+              c.colorCategory || '', c.color || '', c.model || '', (c.note || '').split('\n').join(' ')
+            ].map(function (v) { return '"' + String(v).split('"').join('""') + '"'; });
+            rows.push(cols.join(';'));
+          });
+          downloadFile('fishing-catches.csv', '\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8');
+        };
+
+        document.getElementById('btn-clear-hints').onclick = function () {
+          showActionSheet('Очистить все сохранённые подсказки?', 'Очистить', function () {
+            ['location', 'species', 'method', 'lureType', 'color', 'model'].forEach(function (k) {
+              localStorage.removeItem('fd_hints_' + k);
+            });
+            alert('Подсказки очищены.');
+          });
+        };
+
+        /* Прокрутка для Large Title */
+        bindScrollTitle(document.getElementById('trips-master'));
+        bindScrollTitle(document.getElementById('tab-stats'));
+        bindScrollTitle(document.getElementById('tab-settings'));
+      }
+
+      /* Запуск приложения */
+      initPWA();
+      bindEvents();
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(function () {});
+      }
+      openDB()
+        .then(reloadAllData)
+        .then(renderTripsOrCatches)
+        .catch(function (err) {
+          document.getElementById('trips-list-container').innerHTML =
+            '<div class="card" style="color:var(--red);">' + esc(err.message) + '</div>';
+        });
+    })();
+  </script>
+</body>
+</html>
